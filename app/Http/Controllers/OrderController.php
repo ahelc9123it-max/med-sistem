@@ -2,15 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\OrderStoreRequest;
 use App\Http\Requests\OrderUpdateRequest;
 use App\Models\Order;
+use App\Models\User;
+use App\Services\OrderService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class OrderController extends Controller
 {
+    public function __construct(private readonly OrderService $orderService) {}
+
     public function index(Request $request): View
     {
         $orders = Order::all();
@@ -25,13 +30,36 @@ class OrderController extends Controller
         return view('order.create');
     }
 
-    public function store(OrderStoreRequest $request): RedirectResponse
+    public function store(Request $request): JsonResponse
     {
-        $order = Order::create($request->validated());
+        $validated = $request->validate([
+            'shipping_address' => ['required', 'string', 'max:1000'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
+        ]);
 
-        $request->session()->flash('order.id', $order->id);
+        $user = $request->user() ?? User::query()->firstOrFail();
 
-        return redirect()->route('orders.index');
+        try {
+            $order = $this->orderService->createOrder(
+                customer: $user,
+                items: $validated['items'],
+                shippingAddress: $validated['shipping_address'],
+                notes: $validated['notes'] ?? null,
+            );
+        } catch (ValidationException $e) {
+            return response()->json([
+                'message' => 'Porudžbina nije uspela.',
+                'errors' => $e->errors(),
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => 'Porudžbina je uspešno kreirana.',
+            'data' => $order,
+        ], 201);
     }
 
     public function show(Request $request, Order $order): View
