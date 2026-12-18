@@ -1,0 +1,53 @@
+models:
+  HoneyBatch:
+    batch_code: string:40 unique
+    honey_type: string:100
+    apiary_location: string:150
+    harvested_at: date
+    quantity_kg: decimal:8,2
+    status: string:30 default:'harvested'
+    relationships:
+      hasMany: Product
+
+  Product:
+    honey_batch_id: id foreign:honey_batches.id
+    name: string:150
+    weight_grams: unsignedInteger
+    price: decimal:10,2
+    stock_quantity: unsignedInteger default:0
+    is_active: boolean default:true
+    relationships:
+      belongsTo: HoneyBatch
+      hasMany: OrderItem
+
+  Order:
+    user_id: id foreign:users.id
+    order_number: string:40 unique
+    status: string:30 default:'created'
+    total_amount: decimal:10,2
+    shipping_address: text
+    notes: text nullable
+    relationships:
+      belongsTo: User
+      hasMany: OrderItem
+
+  OrderItem:
+    order_id: id foreign:orders.id onDelete:cascade
+    product_id: id foreign:products.id
+    quantity: unsignedInteger
+    unit_price: decimal:10,2
+    subtotal: decimal:10,2
+    relationships:
+      belongsTo: Order, Product
+
+seeders: HoneyBatch, Product, Order, OrderItem
+
+controllers:
+  HoneyBatch:
+    resource
+  Product:
+    resource
+  Order:
+    resource
+  OrderItem:
+    resource
