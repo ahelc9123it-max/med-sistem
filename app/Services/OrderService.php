@@ -88,4 +88,38 @@ class OrderService
     {
         return 'ORD-' . now()->format('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
     }
+
+        private const ALLOWED_TRANSITIONS = [
+        'created' => ['confirmed', 'cancelled'],
+        'confirmed' => ['shipped', 'cancelled'],
+        'shipped' => ['delivered'],
+        'delivered' => [],
+        'cancelled' => [],
+    ];
+
+    public function changeStatus(Order $order, string $newStatus): Order
+    {
+        $currentStatus = $order->status;
+        $allowed = self::ALLOWED_TRANSITIONS[$currentStatus] ?? [];
+
+        if (! in_array($newStatus, $allowed, true)) {
+            throw ValidationException::withMessages([
+                'status' => "Nedozvoljen prelaz statusa sa \"{$currentStatus}\" na \"{$newStatus}\".",
+            ]);
+        }
+
+        return DB::transaction(function () use ($order, $newStatus) {
+            if ($newStatus === 'cancelled') {
+                $order->load('orderItems.product');
+                foreach ($order->orderItems as $item) {
+                    $item->product->increment('stock_quantity', $item->quantity);
+                }
+            }
+
+            $order->update(['status' => $newStatus]);
+
+            return $order->fresh();
+        });
+    }
+
 }

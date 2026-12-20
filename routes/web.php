@@ -25,5 +25,7 @@ Route::resource('honey-batches', App\Http\Controllers\HoneyBatchController::clas
 Route::resource('products', App\Http\Controllers\ProductController::class);
 
 Route::resource('orders', App\Http\Controllers\OrderController::class);
+Route::patch('orders/{order}/status', [App\Http\Controllers\OrderController::class, 'updateStatus'])->name('orders.status');
+
 
 Route::resource('order-items', App\Http\Controllers\OrderItemController::class);

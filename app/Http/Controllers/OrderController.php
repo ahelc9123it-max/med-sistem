@@ -91,4 +91,26 @@ class OrderController extends Controller
 
         return redirect()->route('orders.index');
     }
+    
+    public function updateStatus(Request $request, Order $order): JsonResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:created,confirmed,shipped,delivered,cancelled'],
+        ]);
+
+        try {
+            $updatedOrder = $this->orderService->changeStatus($order, $validated['status']);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'message' => 'Promena statusa nije uspela.',
+                'errors' => $e->errors(),
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => 'Status porudžbine je uspešno ažuriran.',
+            'data' => $updatedOrder,
+        ]);
+    }
+
 }
