@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\HoneyBatchStoreRequest;
 use App\Http\Requests\HoneyBatchUpdateRequest;
 use App\Models\HoneyBatch;
+use App\Services\HoneyProductionService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class HoneyBatchController extends Controller
 {
+    public function __construct(private readonly HoneyProductionService $productionService) {}
+
     public function index(Request $request): View
     {
         $honeyBatches = HoneyBatch::all();
@@ -25,13 +28,23 @@ class HoneyBatchController extends Controller
         return view('honeyBatch.create');
     }
 
-    public function store(HoneyBatchStoreRequest $request): RedirectResponse
+    public function store(Request $request): JsonResponse
     {
-        $honeyBatch = HoneyBatch::create($request->validated());
+        $validated = $request->validate([
+            'batch_code' => ['required', 'string', 'max:40', 'unique:honey_batches,batch_code'],
+            'honey_type' => ['required', 'string', 'max:100'],
+            'apiary_location' => ['required', 'string', 'max:150'],
+            'harvested_at' => ['required', 'date'],
+            'quantity_kg' => ['required', 'numeric', 'gt:0'],
+            'status' => ['nullable', 'string', 'in:harvested,available,depleted'],
+        ]);
 
-        $request->session()->flash('honeyBatch.id', $honeyBatch->id);
+        $batch = $this->productionService->logBatch($validated);
 
-        return redirect()->route('honeyBatches.index');
+        return response()->json([
+            'message' => 'Šarža meda je uspešno evidentirana.',
+            'data' => $batch,
+        ], 201);
     }
 
     public function show(Request $request, HoneyBatch $honeyBatch): View

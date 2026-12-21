@@ -29,3 +29,7 @@ Route::patch('orders/{order}/status', [App\Http\Controllers\OrderController::cla
 
 
 Route::resource('order-items', App\Http\Controllers\OrderItemController::class);
+
+Route::post('honey-batches', [App\Http\Controllers\HoneyBatchController::class, 'store'])->name('honey-batches.store');
+
+Route::post('honey-batches/{honeyBatch}/products', [App\Http\Controllers\ProductController::class, 'storeFromBatch'])->name('honey-batches.products.store');

@@ -8,6 +8,11 @@ use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Models\HoneyBatch;
+use App\Services\HoneyProductionService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\ValidationException;
+
 
 class ProductController extends Controller
 {
@@ -63,4 +68,30 @@ class ProductController extends Controller
 
         return redirect()->route('products.index');
     }
+
+    public function storeFromBatch(Request $request, HoneyBatch $honeyBatch, HoneyProductionService $productionService): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'weight_grams' => ['required', 'integer', 'min:1'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'stock_quantity' => ['required', 'integer', 'min:0'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        try {
+            $product = $productionService->createProductFromBatch($honeyBatch, $validated);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'message' => 'Kreiranje proizvoda nije uspelo.',
+                'errors' => $e->errors(),
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => 'Proizvod je uspešno kreiran iz šarže.',
+            'data' => $product,
+        ], 201);
+    }
+
 }
