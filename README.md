@@ -18,3 +18,7 @@ php artisan key:generate
 npm ci && npm run build
 php artisan migrate:fresh --seed
 php artisan serve
+
+Demo nalozi (seed podaci)
+Pčelar: pcelar@med.rs / password
+Kupac: kupac@med.rs / password
