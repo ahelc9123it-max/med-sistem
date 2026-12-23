@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\HoneyBatchController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderItemController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,17 +23,15 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 
+Route::resource('honey-batches', HoneyBatchController::class);
 
-Route::resource('honey-batches', App\Http\Controllers\HoneyBatchController::class);
+Route::resource('products', ProductController::class);
 
-Route::resource('products', App\Http\Controllers\ProductController::class);
+Route::resource('orders', OrderController::class);
+Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
 
-Route::resource('orders', App\Http\Controllers\OrderController::class);
-Route::patch('orders/{order}/status', [App\Http\Controllers\OrderController::class, 'updateStatus'])->name('orders.status');
+Route::resource('order-items', OrderItemController::class);
 
+Route::post('honey-batches', [HoneyBatchController::class, 'store'])->name('honey-batches.store');
 
-Route::resource('order-items', App\Http\Controllers\OrderItemController::class);
-
-Route::post('honey-batches', [App\Http\Controllers\HoneyBatchController::class, 'store'])->name('honey-batches.store');
-
-Route::post('honey-batches/{honeyBatch}/products', [App\Http\Controllers\ProductController::class, 'storeFromBatch'])->name('honey-batches.products.store');
+Route::post('honey-batches/{honeyBatch}/products', [ProductController::class, 'storeFromBatch'])->name('honey-batches.products.store');

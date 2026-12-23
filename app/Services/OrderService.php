@@ -86,10 +86,10 @@ class OrderService
 
     private function generateOrderNumber(): string
     {
-        return 'ORD-' . now()->format('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
+        return 'ORD-'.now()->format('Ymd').'-'.strtoupper(bin2hex(random_bytes(3)));
     }
 
-        private const ALLOWED_TRANSITIONS = [
+    private const ALLOWED_TRANSITIONS = [
         'created' => ['confirmed', 'cancelled'],
         'confirmed' => ['shipped', 'cancelled'],
         'shipped' => ['delivered'],
@@ -121,5 +121,4 @@ class OrderService
             return $order->fresh();
         });
     }
-
 }
