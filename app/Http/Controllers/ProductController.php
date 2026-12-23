@@ -4,15 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProductStoreRequest;
 use App\Http\Requests\ProductUpdateRequest;
-use App\Models\Product;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
 use App\Models\HoneyBatch;
+use App\Models\Product;
 use App\Services\HoneyProductionService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-
+use Illuminate\View\View;
 
 class ProductController extends Controller
 {
@@ -93,5 +92,4 @@ class ProductController extends Controller
             'data' => $product,
         ], 201);
     }
-
 }

@@ -91,7 +91,7 @@ class OrderController extends Controller
 
         return redirect()->route('orders.index');
     }
-    
+
     public function updateStatus(Request $request, Order $order): JsonResponse
     {
         $validated = $request->validate([
@@ -112,5 +112,4 @@ class OrderController extends Controller
             'data' => $updatedOrder,
         ]);
     }
-
 }
