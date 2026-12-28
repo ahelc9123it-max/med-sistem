@@ -30,7 +30,7 @@ Route::resource('products', ProductController::class);
 Route::resource('orders', OrderController::class);
 Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
 
-Route::resource('order-items', OrderItemController::class);
+Route::resource('order-itemss', OrderItemController::class);
 
 Route::post('honey-batches', [HoneyBatchController::class, 'store'])->name('honey-batches.store');
 
