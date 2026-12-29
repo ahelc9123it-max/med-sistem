@@ -12,6 +12,7 @@ Semestralni projekat za predmet **Uvod u softversko inženjerstvo** (Laravel, SQ
 
 ## Pokretanje lokalno
 ```bash
+git clone https://github.com/ahelc9123it-max/med-sistem /tmp/med-sistem
 composer install
 cp .env.example .env
 php artisan key:generate
